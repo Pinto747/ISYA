@@ -14,6 +14,16 @@
   • Gallery HTML img tags         : removed redundant inline styles (now handled by CSS)
 ═══════════════════════════════════════════════════════════════════ -->
 <!-- ═══════════════════════════════════════════════════════════════════
+  CHANGES — CODE REVIEW FIXES (round 2):
+  • prefers-reduced-motion : CSS media query disables all transitions/
+                             animations; JS skips splash, custom cursor,
+                             and parallax; smooth-scroll falls back to auto
+  • Hero parallax race     : parallax no longer touches the hero heading
+                             until the word-reveal finishes (heroRevealed
+                             flag) — fixes text jitter when scrolling
+                             during the first ~2 seconds
+═══════════════════════════════════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════════════════════════════════
   CHANGES — ANIMATION & POLISH UPGRADE:
   1. Splash screen  : full-black "ISYA" letter-by-letter intro, fades out
                       after 2s, shows once per session (sessionStorage)
@@ -97,6 +107,19 @@
     }
 
     html { scroll-behavior: smooth; }
+
+    /* ─── REDUCED MOTION ────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal, .hero-heading .word, .hero-sub, .hero-cta,
+      .splash-logo span, .pulse-dot, .mobile-menu.open a,
+      .product-card, .product-card img, .photo-box img {
+        transition: none !important;
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
 
     body {
       background: var(--black);
@@ -1079,10 +1102,16 @@
   </footer>
 
   <script>
-    // ── Splash screen (once per session) ────────────────────────────
+    // ── Reduced motion preference (gates all animation systems) ─────
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ── Splash screen (once per session; skipped under reduced motion)
     const splash = document.getElementById('splash');
     const splashSeen = sessionStorage.getItem('isya-splash-shown');
-    if (!splashSeen) {
+    if (reduceMotion) {
+      splash.classList.add('hidden');
+      sessionStorage.setItem('isya-splash-shown', '1');
+    } else if (!splashSeen) {
       setTimeout(() => {
         splash.classList.add('fade-out');
         sessionStorage.setItem('isya-splash-shown', '1');
@@ -1091,9 +1120,12 @@
     }
 
     // ── Hero reveal on load ─────────────────────────────────────────
+    // Parallax must not touch the hero heading until the word-reveal
+    // transforms have finished, or the two compound and the text jumps.
+    let heroRevealed = false;
     window.addEventListener('load', () => {
       // Delay hero reveal until splash has cleared (if it's showing)
-      const heroDelay = splashSeen ? 0 : 2000;
+      const heroDelay = (splashSeen || reduceMotion) ? 0 : 2000;
       setTimeout(() => {
         const words = document.querySelectorAll('.hero-heading .word');
         words.forEach(w => w.classList.add('loaded'));
@@ -1101,12 +1133,14 @@
           document.querySelector('.hero-sub').classList.add('loaded');
           document.querySelector('.hero-cta').classList.add('loaded');
         }, 400);
+        // Word transition runs 0.9s + up to 0.64s stagger — clear at ~1.6s
+        setTimeout(() => { heroRevealed = true; }, reduceMotion ? 0 : 1600);
       }, heroDelay);
     });
 
     // ── Custom cursor (desktop / fine pointers only) ────────────────
     const cursor = document.getElementById('cursor');
-    if (window.matchMedia('(pointer: fine)').matches) {
+    if (window.matchMedia('(pointer: fine)').matches && !reduceMotion) {
       document.body.classList.add('custom-cursor-on');
       let mouseX = -100, mouseY = -100;
       let curX = -100, curY = -100;
@@ -1141,8 +1175,9 @@
     function applyParallax() {
       const y = window.scrollY;
 
-      // Hero: heading drifts slower than scroll (max ~20% of scroll distance)
-      if (y < window.innerHeight) {
+      // Hero: heading drifts slower than scroll (max ~20% of scroll distance).
+      // Gated on heroRevealed so it can't fight the word-reveal transforms.
+      if (heroRevealed && y < window.innerHeight) {
         heroHeading.style.transform = `translateY(${y * 0.18}px)`;
       }
 
@@ -1159,12 +1194,14 @@
       parallaxTicking = false;
     }
 
-    window.addEventListener('scroll', () => {
-      if (!parallaxTicking) {
-        parallaxTicking = true;
-        requestAnimationFrame(applyParallax);
-      }
-    }, { passive: true });
+    if (!reduceMotion) {
+      window.addEventListener('scroll', () => {
+        if (!parallaxTicking) {
+          parallaxTicking = true;
+          requestAnimationFrame(applyParallax);
+        }
+      }, { passive: true });
+    }
 
     // ── Navbar sticky ───────────────────────────────────────────────
     const navbar = document.getElementById('navbar');
