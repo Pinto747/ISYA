@@ -1,0 +1,17 @@
+:root { color-scheme: light dark; --bg: #fff; --fg: #111; --muted: #6b6b6b; --line: #e3e3e3; --on: #0a84ff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1c1c1e; --fg: #f2f2f7; --muted: #98989f; --line: #38383a; } }
+body { margin: 0; padding: 14px 16px; min-width: 260px; background: var(--bg); color: var(--fg);
+  font: 15px -apple-system, system-ui, sans-serif; }
+h1 { font-size: 17px; margin: 0 0 8px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--line); }
+.row span { display: flex; flex-direction: column; gap: 2px; }
+small { color: var(--muted); font-size: 12px; }
+.note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 51px; height: 31px;
+  border-radius: 16px; background: var(--line); position: relative; transition: background .2s; margin: 0; }
+input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px;
+  border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .2s; }
+input[type=checkbox]:checked { background: var(--on); }
+input[type=checkbox]:checked::after { transform: translateX(20px); }
+input:disabled { opacity: .4; }

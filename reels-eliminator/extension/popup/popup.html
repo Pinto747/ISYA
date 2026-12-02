@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Reels Blocker</h1>
+  <label class="row">
+    <span>
+      <strong>Block Reels</strong>
+      <small id="status">On</small>
+    </span>
+    <input type="checkbox" id="enabled" role="switch">
+  </label>
+  <label class="row">
+    <span>
+      <strong>Strict mode</strong>
+      <small>Also hide feed videos (Instagram turns all new videos into Reels)</small>
+    </span>
+    <input type="checkbox" id="strict" role="switch">
+  </label>
+  <p class="note">Changes apply instantly. Stories and DMs are never blocked.</p>
+  <script src="popup.js"></script>
+</body>
+</html>

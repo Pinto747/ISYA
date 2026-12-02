@@ -1,0 +1,12 @@
+{
+  "name": "isya-reels-eliminator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Removes Instagram Reels from instagram.com in Safari on iPhone.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node test/run-tests.mjs",
+    "xcode": "node scripts/build.mjs && xcrun safari-web-extension-converter extension --project-location ios --app-name 'ISYA Reels Blocker' --bundle-identifier ${BUNDLE_ID:-com.example.isyareels} --ios-only --swift --no-open --no-prompt --force"
+  }
+}

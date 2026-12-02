@@ -1,0 +1,38 @@
+<!doctype html><html><head><title>Instagram</title></head><body>
+<div id="root">
+  <nav role="navigation" id="nav">
+    <a id="nav-home" href="/">Home</a>
+    <a id="nav-explore" href="/explore/">Explore</a>
+    <a id="nav-reels" href="/reels/"><svg aria-label="Reels"></svg></a>
+    <a id="nav-profile" href="/me/">Profile</a>
+  </nav>
+  <header><a id="nav-dm" href="/direct/inbox/">Messages</a></header>
+  <main>
+    <div id="stories-tray"><a id="story-1" href="/stories/alice/111/"><img alt="alice story"></a></div>
+    <div id="feed">
+      <article id="post-photo"><a href="/alice/">alice</a><img alt="photo"><a href="/p/AAA111/">2h</a>
+        <button id="like-photo">Like</button><section><span>Comments</span></section></article>
+      <article id="post-reel"><a href="/bob/">bob</a><video id="reel-video" autoplay muted></video><a href="/reel/BBB222/">3h</a></article>
+      <article id="post-reel-userurl"><a href="/carol/">carol</a><video autoplay muted></video><a href="/carol/reel/DDD444/">4h</a></article>
+      <article id="post-video-p"><a href="/dave/">dave</a><video id="p-video" autoplay muted></video><a href="/p/CCC333/">5h</a></article>
+      <div id="suggested-wrap"><div id="suggested-reels"><span>Suggested reels</span>
+        <a href="/reel/R1/"><img></a><a href="/reel/R2/"><img></a><a href="/reel/R3/"><img></a></div></div>
+      <article id="post-photo-2"><a href="/erin/">erin</a><img alt="photo"><a href="/p/EEE555/">6h</a></article>
+    </div>
+  </main>
+</div>
+<script>
+  // Simulate infinite scroll loading a new Reel post later.
+  setTimeout(function () {
+    var a = document.createElement('article');
+    a.id = 'post-reel-late';
+    a.innerHTML = '<a href="/frank/">frank</a><video autoplay muted></video><a href="/reel/LATE999/">now</a>';
+    document.getElementById('feed').appendChild(a);
+    var b = document.createElement('article');
+    b.id = 'post-photo-late';
+    b.innerHTML = '<a href="/gina/">gina</a><img><a href="/p/LATE000/">now</a>';
+    document.getElementById('feed').appendChild(b);
+  }, 300);
+  window.spaGoToReel = function () { history.pushState({}, '', '/reel/SPA123/'); };
+</script>
+</body></html>
